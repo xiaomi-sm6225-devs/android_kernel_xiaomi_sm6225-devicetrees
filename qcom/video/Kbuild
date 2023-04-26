@@ -19,6 +19,7 @@ endif
 
 ifeq ($(CONFIG_ARCH_KHAJE), y)
 dtbo-y += khaje-vidc.dtbo
+dtbo-y += khaje-vidc-iot.dtbo
 endif
 
 always-y    := $(dtb-y) $(dtbo-y)
