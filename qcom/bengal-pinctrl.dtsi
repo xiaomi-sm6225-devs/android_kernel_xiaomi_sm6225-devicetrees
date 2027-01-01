@@ -210,6 +210,34 @@
 			};
 		};
 
+		qupv3_se4_i2c_pins: qupv3_se4_i2c_pins {
+			qupv3_se4_i2c_active: qupv3_se4_i2c_active {
+				mux {
+					pins = "gpio96", "gpio97";
+					function = "qup4";
+				};
+
+				config {
+					pins = "gpio96", "gpio97";
+					drive-strength = <2>;
+					bias-disable;
+				};
+			};
+
+			qupv3_se4_i2c_sleep: qupv3_se4_i2c_sleep {
+				mux {
+					pins = "gpio96", "gpio97";
+					function = "gpio";
+				};
+
+				config {
+					pins = "gpio96", "gpio97";
+					drive-strength = <2>;
+					bias-pull-up;
+				};
+			};
+		};
+
 		qupv3_se3_4uart_pins: qupv3_se3_4uart_pins {
 			qupv3_se3_default_cts:
 				qupv3_se3_default_cts {
@@ -525,7 +553,8 @@
 					pins = "gpio0", "gpio1",
 							"gpio2", "gpio3";
 					drive-strength = <6>;
-					bias-disable;
+					bias-pull-down;
+					output-low;
 				};
 			};
 		};

@@ -5,10 +5,10 @@
 	/delete-node/ cdsp_sec_regions@46200000;
 	/delete-node/ cdsp_regions@51a00000;
 	/delete-node/ pil_adsp_region@53800000;
-	/delete-node/ ipa_fw_region@55600000;
-	/delete-node/ ipa_gsi_region@55610000;
-	/delete-node/ gpu_region@55615000;
-	/delete-node/ video_region@55617000;
+	/delete-node/ ipa_fw_region@55b00000;
+	/delete-node/ ipa_gsi_region@55b10000;
+	/delete-node/ gpu_region@55b15000;
+	/delete-node/ video_region@55b17000;
 
 	pil_adsp_mem: pil_adsp_region@51a00000 {
 		no-map;

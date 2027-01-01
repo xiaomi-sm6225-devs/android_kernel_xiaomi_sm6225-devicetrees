@@ -209,7 +209,7 @@
 };
 
 &thermal_zones {
-	quiet-therm {
+	quiet-therm-usr {
 		polling-delay-passive = <2000>;
 		trips {
 			quiet_batt_trip0: batt-trip0 {
@@ -314,7 +314,7 @@
 		};
 	};
 
-	pa-therm0 {
+	pa-therm0-usr {
 		trips {
 			pa_therm0_trip0: pa-therm0-trip0 {
 				temperature = <52000>;

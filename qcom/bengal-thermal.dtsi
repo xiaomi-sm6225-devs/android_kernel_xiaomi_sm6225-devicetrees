@@ -853,7 +853,7 @@
 		};
 	};
 
-	pa-therm0 {
+	pa-therm0-usr {
 		polling-delay-passive = <0>;
 		polling-delay = <0>;
 		thermal-sensors = <&pm6125_adc_tm 0>;
@@ -866,7 +866,7 @@
 		};
 	};
 
-	quiet-therm {
+	quiet-therm-usr {
 		polling-delay-passive = <0>;
 		polling-delay = <0>;
 		thermal-sensors = <&pm6125_adc_tm 1>;
@@ -879,7 +879,7 @@
 		};
 	};
 
-	camera-therm {
+	charge-therm-usr {
 		polling-delay-passive = <0>;
 		polling-delay = <0>;
 		thermal-sensors = <&pm6125_adc_tm_iio 0>;
@@ -892,7 +892,7 @@
 		};
 	};
 
-	emmc-ufs-therm {
+	emmc-therm-usr {
 		polling-delay-passive = <0>;
 		polling-delay = <0>;
 		thermal-sensors = <&pm6125_adc_tm_iio 1>;
