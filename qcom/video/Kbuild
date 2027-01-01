@@ -19,7 +19,9 @@ endif
 
 ifeq ($(CONFIG_ARCH_KHAJE), y)
 dtbo-y += khaje-vidc.dtbo
+ifneq ($(CONFIG_TARGET_PRODUCT_TOPAZ), y)
 dtbo-y += khaje-vidc-iot.dtbo
+endif
 endif
 
 always-y    := $(dtb-y) $(dtbo-y)

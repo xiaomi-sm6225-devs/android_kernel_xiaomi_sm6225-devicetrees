@@ -20,10 +20,12 @@ dtbo-y += st/kalama-v2-nfc.dtbo \
 endif
 
 ifeq ($(CONFIG_ARCH_KHAJE),y)
+ifneq ($(CONFIG_TARGET_PRODUCT_TOPAZ),y)
 dtbo-y += nxp/khaje-nfc-idp.dtbo \
           nxp/khaje-nfc-qrd.dtbo \
           nxp/khaje-nfc-qrd-hvdcp3p5.dtbo \
           nxp/khaje-nfc-qrd-nowcd9375.dtbo
+endif
 endif
 
 ifeq ($(CONFIG_ARCH_CROWXYZ),y)
