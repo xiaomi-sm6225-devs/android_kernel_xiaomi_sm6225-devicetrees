@@ -1,0 +1,96 @@
+#include <dt-bindings/gpio/gpio.h>
+#include "bengal-audio-overlay.dtsi"
+
+&wcd937x_codec {
+	qcom,cdc-micbias1-mv = <2700>;
+	qcom,cdc-micbias2-mv = <2700>;
+	qcom,cdc-micbias3-mv = <2700>;
+};
+
+&bengal_snd {
+	qcom,audio-routing = "AMIC1", "Analog Mic1",
+		"AMIC1", "MIC BIAS1",
+		"AMIC2", "Analog Mic2",
+		"AMIC2", "MIC BIAS2",
+		"AMIC3", "Analog Mic3",
+		"AMIC3", "MIC BIAS3",
+		"TX DMIC0", "Digital Mic0",
+		"TX DMIC0", "MIC BIAS1",
+		"TX DMIC1", "Digital Mic1",
+		"TX DMIC1", "MIC BIAS1",
+		"TX DMIC2", "Digital Mic2",
+		"TX DMIC2", "MIC BIAS3",
+		"TX DMIC3", "Digital Mic3",
+		"TX DMIC3", "MIC BIAS3",
+		"IN1_HPHL", "HPHL_OUT",
+		"IN2_HPHR", "HPHR_OUT",
+		"IN3_AUX", "AUX_OUT",
+		"RX_TX DEC0_INP", "TX DEC0 MUX",
+		"RX_TX DEC1_INP", "TX DEC1 MUX",
+		"RX_TX DEC2_INP", "TX DEC2 MUX",
+		"RX_TX DEC3_INP", "TX DEC3 MUX",
+		"TX SWR_INPUT", "WCD_TX_OUTPUT",
+		"VA SWR_INPUT", "VA_SWR_CLK",
+		"VA SWR_INPUT", "WCD_TX_OUTPUT",
+		"TX_AIF1 CAP", "VA_SWR_CLK",
+		"TX_AIF2 CAP", "VA_SWR_CLK",
+		"TX_AIF3 CAP", "VA_SWR_CLK";
+	asoc-codec = <&stub_codec &bolero_cdc &wcd937x_codec>;
+	asoc-codec-names = "msm-stub-codec.1", "bolero-codec", "wcd937x_codec";
+	qcom,wsa-max-devs = <0>;
+	si,sia81xx-max-num = <1>;
+	si,sia81xx-aux-devs = <&si_pa_L>;
+	si,sia81xx-aux-devs-prefix = "SpkrMonoL";
+};
+
+&qupv3_se1_i2c {
+	sipa_i2c_L: sipa_i2c_L@2b {
+		compatible = "si,sia81xx-i2c";
+		reg = <0x2b>;
+		si,sipa-dev = <&si_pa_L>;
+	};
+
+	fs16xx@34 {
+		compatible = "foursemi,fs16xx";
+		reg = <0x34>;
+		fsm,rst-gpio = <&tlmm 106 GPIO_ACTIVE_HIGH>;
+		status = "okay";
+	};
+
+	aw87xxx_pa_59@59 {
+		compatible = "awinic,aw87xxx_pa";
+		reg = <0x59>;
+		reset-gpio = <&tlmm 106 GPIO_ACTIVE_HIGH>;
+		aw-rx-port-id = <0xb032>;
+		dev_index = <0>;
+		status = "okay";
+	};
+};
+
+&soc {
+	si_pa_L: si_pa_L {
+		compatible = "si,sia81xx";
+		si,si_pa_type = "sia81x9";
+		si,si_pa_reset = <&tlmm 106 GPIO_ACTIVE_HIGH>;
+		si,si_pa_disable_pin = <1>;
+		timer_task_hdl = <0>;
+		channel_num = <0>;
+		owi_mode = <1>;
+	};
+};
+
+&wsa881x_i2c_e {
+	status = "disabled";
+};
+
+&wsa881x_i2c_44 {
+	status = "disabled";
+};
+
+&wsa881x_analog_reset_gpio {
+	status = "disabled";
+};
+
+&wsa881x_analog_clk {
+	status = "disabled";
+};

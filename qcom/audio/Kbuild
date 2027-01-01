@@ -22,6 +22,10 @@ dtbo-y +=  sa8155-audio.dtbo
 endif
 
 ifeq ($(CONFIG_ARCH_KHAJE), y)
+ifeq ($(CONFIG_TARGET_PRODUCT_TOPAZ), y)
+dtbo-y += khaje-audio.dtbo \
+		topaz-audio.dtbo
+else
 dtbo-y += khaje-audio.dtbo \
 		khaje-audio-idp.dtbo \
 		khaje-audio-qrd.dtbo \
@@ -38,6 +42,7 @@ dtbo-y += khaje-audio.dtbo \
 		khaje-audio-idp-pm8010.dtbo \
 		khaje-audio-idp-usbc.dtbo \
 		khaje-nowcd.dtbo
+endif
 endif
 
 ifeq ($(CONFIG_ARCH_CROW), y)
