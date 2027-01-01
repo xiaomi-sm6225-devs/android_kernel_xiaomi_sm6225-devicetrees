@@ -1,0 +1,113 @@
+#include <dt-bindings/clock/qcom,dispcc-khaje.h>
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/interrupt-controller/irq.h>
+
+#include "dsi-panel-m7-38-0c-0a-fhdp-video.dtsi"
+#include "dsi-panel-m7-38-0c-0b-fhdp-video.dtsi"
+
+&reserved_memory {
+	splash_memory: splash_region@5c000000 {
+		reg = <0 0x5c000000 0 0xf00000>;
+		label = "cont_splash_region";
+	};
+};
+
+&soc {
+	dsi_panel_pwr_supply_no_labibb: dsi_panel_pwr_supply_no_labibb {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		qcom,panel-supply-entry@0 {
+			reg = <0>;
+			qcom,supply-name = "vddio";
+			qcom,supply-min-voltage = <1800000>;
+			qcom,supply-max-voltage = <1800000>;
+			qcom,supply-enable-load = <62000>;
+			qcom,supply-disable-load = <80>;
+			qcom,supply-post-on-sleep = <0x14>;
+		};
+	};
+
+	sde_dsi: qcom,dsi-display-primary {
+		compatible = "qcom,dsi-display";
+		label = "primary";
+		qcom,dsi-ctrl = <&mdss_dsi0>;
+		qcom,dsi-phy = <&mdss_dsi_phy0>;
+		pinctrl-names = "panel_active", "panel_suspend";
+		pinctrl-0 = <&sde_dsi_active &sde_te_active &lcm1p8en_active>;
+		pinctrl-1 = <&sde_dsi_suspend &sde_te_suspend>;
+		qcom,platform-te-gpio = <&tlmm 81 GPIO_ACTIVE_HIGH>;
+		qcom,panel-te-source = <0>;
+		qcom,mdp = <&mdss_mdp>;
+		clocks = <&mdss_dsi_phy0 0>,
+			<&mdss_dsi_phy0 1>,
+			<&dispcc DISP_CC_MDSS_MDP_CLK>;
+		clock-names = "pll_byte_clk0", "pll_dsi_clk0", "mdp_core_clk";
+		vddio-supply = <&pm6125_l9>;
+		qcom,dsi-default-panel = <&dsi_m7_38_0c_0a_video>;
+	};
+
+	sde_wb: qcom,wb-display@0 {
+		compatible = "qcom,wb-display";
+		cell-index = <0>;
+		label = "wb_display";
+		status = "disabled";
+	};
+
+	disp_rdump_memory: disp_rdump_region@5c000000 {
+		reg = <0 0x5c000000 0 0xf00000>;
+		label = "disp_rdump_region";
+	};
+
+	thermal_screen: thermal-screen {
+		panel = <&dsi_m7_38_0c_0a_video &dsi_m7_38_0c_0b_video>;
+	};
+};
+
+&mdss_mdp {
+	#cooling-cells = <2>;
+	connectors = <&sde_dsi &smmu_sde_sec &smmu_sde_unsec>;
+};
+
+&qupv3_se2_i2c {
+	qcom,touch-active = "goodix,gt9896";
+	status = "okay";
+
+	focaltech@38 {
+		compatible = "focaltech,fts";
+		reg = <0x38>;
+		interrupt-parent = <&tlmm>;
+		interrupts = <80 IRQ_TYPE_EDGE_FALLING>;
+		focaltech,avdd-gpio = <&tlmm 36 GPIO_ACTIVE_HIGH>;
+		focaltech,reset-gpio = <&tlmm 86 GPIO_ACTIVE_LOW>;
+		focaltech,irq-gpio = <&tlmm 80 2>;
+		focaltech,max-touch-number = <10>;
+		focaltech,display-coords = <0 0 10799 23999>;
+		panel = <&dsi_m7_38_0c_0a_video>;
+		pinctrl-names = "pmx_ts_active", "pmx_ts_suspend", "pmx_ts_release";
+		pinctrl-0 = <&ts_int_active &ts_reset_active &ts_avdd>;
+		pinctrl-1 = <&ts_int_suspend &ts_reset_suspend>;
+		pinctrl-2 = <&ts_release>;
+		status = "okay";
+	};
+
+	goodix-sunrise@5d {
+		compatible = "goodix,gt9896";
+		reg = <0x5d>;
+		interrupt-parent = <&tlmm>;
+		interrupts = <80 IRQ_TYPE_EDGE_FALLING>;
+		panel = <&dsi_m7_38_0c_0b_video>;
+		pinctrl-names = "pmx_ts_active", "pmx_ts_suspend", "pmx_ts_release";
+		pinctrl-0 = <&ts_int_active &ts_reset_active &ts_avdd>;
+		pinctrl-1 = <&ts_int_suspend &ts_reset_suspend>;
+		pinctrl-2 = <&ts_release>;
+		goodix,avdd-gpio = <&tlmm 36 GPIO_ACTIVE_HIGH>;
+		goodix,reset-gpio = <&tlmm 86 GPIO_ACTIVE_LOW>;
+		goodix,irq-gpio = <&tlmm 80 2>;
+		goodix,irq-flags = <2>;
+		goodix,panel-max-x = <10800>;
+		goodix,panel-max-y = <24000>;
+		goodix,panel-max-w = <255>;
+		status = "okay";
+	};
+};
