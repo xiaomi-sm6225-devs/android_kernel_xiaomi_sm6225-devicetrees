@@ -1,0 +1,595 @@
+#include <dt-bindings/clock/qcom,gcc-khaje.h>
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/iio/qcom,spmi-vadc.h>
+#include <dt-bindings/iio/qti_power_supply_iio.h>
+#include <dt-bindings/input/input.h>
+#include "bengal-thermal-overlay.dtsi"
+#include "topaz-pinctrl.dtsi"
+
+&soc {
+	/* The bootloader refuses to boot if this node is missing */
+	xiaomi_touch {
+		compatible = "xiaomi-touch";
+		touch,name = "xiaomi-touch";
+		status = "okay";
+	};
+
+	gpio_keys {
+		compatible = "gpio-keys";
+		label = "gpio-keys";
+		pinctrl-names = "default";
+		pinctrl-0 = <&key_vol_up_default>;
+
+		vol_up {
+			gpio-key,wakeup;
+			debounce-interval = <15>;
+			linux,can-disable;
+			linux,code = <KEY_VOLUMEUP>;
+			linux,input-type = <1>;
+			gpios = <&pm6125_gpios 5 GPIO_ACTIVE_LOW>;
+			label = "volume_up";
+		};
+	};
+
+	ant_check {
+		compatible = "ant_check";
+		interrupt-parent = <&tlmm>;
+		ant_check_gpio = <&tlmm 107 GPIO_ACTIVE_HIGH>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&ant_check_default>;
+	};
+
+	ant_check_div {
+		compatible = "ant_check_div";
+		interrupt-parent = <&tlmm>;
+		ant_check_div_gpio = <&tlmm 25 GPIO_ACTIVE_HIGH>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&ant_check_div_default>;
+	};
+
+	fpc1020 {
+		compatible = "fpc,fpc1020";
+		interrupt-parent = <&tlmm>;
+		interrupts = <83 0>;
+		fpc,gpio_rst = <&tlmm 104 GPIO_ACTIVE_HIGH>;
+		fpc,gpio_irq = <&tlmm 83 GPIO_ACTIVE_HIGH>;
+		fpc,gpio_vdd_for_plsensor = <&tlmm 65 GPIO_ACTIVE_HIGH>;
+		vcc_spi-supply = <&pm6125_l9>;
+		vdd_io-supply = <&pm6125_l9>;
+		vdd_ana-supply = <&pm6125_l9>;
+		fpc,enable-on-boot;
+		pinctrl-names = "fpc1020_reset_reset", "fpc1020_reset_active",
+			"fpc1020_irq_active";
+		pinctrl-0 = <&msm_gpio_104>;
+		pinctrl-1 = <&msm_gpio_104_output_high>;
+		pinctrl-2 = <&msm_gpio_83>;
+		status = "ok";
+	};
+
+	goodix_fp {
+		compatible = "goodix,fingerprint";
+		interrupt-parent = <&tlmm>;
+		interrupt = <83 0>;
+		vcc_spi_supply = <&pm6125_l9>;
+		vcc_ana_supply = <&pm6125_l9>;
+		vdd_io-supply = <&pm6125_l9>;
+		fp-gpio-irq = <&tlmm 83 GPIO_ACTIVE_HIGH>;
+		fp-gpio-reset = <&tlmm 104 GPIO_ACTIVE_HIGH>;
+		fp-gpio-pwr = <&tlmm 65 GPIO_ACTIVE_HIGH>;
+		pinctrl-names = "goodix_reset_outputlow", "goodix_reset_outputhigh",
+			"goodix_pwr_outputlow", "goodix_pwr_outputhigh";
+		pinctrl-0 = <&msm_gpio_104>;
+		pinctrl-1 = <&msm_gpio_104_output_high>;
+		pinctrl-2 = <&msm_gpio_65>;
+		pinctrl-3 = <&msm_gpio_65_output_high>;
+		status = "okay";
+	};
+
+	simtray {
+		compatible = "xiaomi,simtray-status";
+		status-gpio = <&tlmm 79 GPIO_ACTIVE_HIGH>;
+	};
+
+	thermal_message: thermal-message {
+		board-sensor = "VIRTUAL-SENSOR";
+	};
+
+	vibrator_gpio {
+		compatible = "qcom,qpnp-vibrator-ldo-tz";
+		pinctrl-names = "default";
+		pinctrl-0 = <&vib_out_gpio8_default>;
+		vib,en-gpio = <&pm6125_gpios 8 GPIO_ACTIVE_LOW>;
+		status = "ok";
+	};
+
+	nopmi_chg: qcom,nopmi-chg {
+		compatible = "qcom,nopmi-chg";
+		#io-channel-cells = <1>;
+		qcom,fv-max-uv = <4400000>;
+		enable_sw_jeita;
+		jeita_temp_above_t4_cv = <4100>;
+		jeita_temp_t3_to_t4_cv = <4100>;
+		jeita_temp_t2_to_t3_cv = <4450>;
+		jeita_temp_t1p5_to_t2_cv = <4450>;
+		jeita_temp_t1_to_t1p5_cv = <4450>;
+		jeita_temp_t0_to_t1_cv = <4450>;
+		jeita_temp_tn1_to_t0_cv = <4450>;
+		jeita_temp_below_t0_cv = <4450>;
+		temp_t4_thres = <60>;
+		temp_t4_thres_minus_x_degree = <58>;
+		temp_t3_thres = <48>;
+		temp_t3_thres_minus_x_degree = <46>;
+		temp_t2_thres = <15>;
+		temp_t2_thres_plus_x_degree = <17>;
+		temp_t1p5_thres = <10>;
+		temp_t1p5_thres_plus_x_degree = <11>;
+		temp_t1_thres = <5>;
+		temp_t1_thres_plus_x_degree = <6>;
+		temp_t0_thres = <0>;
+		temp_t0_thres_plus_x_degree = <1>;
+		temp_tn1_thres = <(-10)>;
+		temp_tn1_thres_plus_x_degree = <(-9)>;
+		temp_neg_10_thres = <(-10)>;
+		temp_t3_to_t4_fcc = <2350>;
+		temp_t2_to_t3_fcc = <5950>;
+		temp_t1p5_to_t2_fcc = <3900>;
+		temp_t1_to_t1p5_fcc = <2400>;
+		temp_t0_to_t1_fcc = <950>;
+		temp_tn1_to_t0_fcc = <490>;
+		nopmi,thermal-mitigation = <5950000 5400000 5000000 4500000 4000000 3700000 3500000 3000000
+			2800000 2500000 2000000 1500000 1000000 800000 500000 350000
+			800000 800000>;
+		io-channels = <&sm5602 PSY_IIO_RESISTANCE_ID>,
+			<&sm5602 PSY_IIO_SHUTDOWN_DELAY>,
+			<&sm5602 PSY_IIO_SOC_DECIMAL>,
+			<&sm5602 PSY_IIO_SOC_DECIMAL_RATE>,
+			<&sm5602 PSY_IIO_FASTCHARGE_MODE>,
+			<&sm5602 PSY_IIO_BATT_ID>,
+			<&bq2589x PSY_IIO_CHARGE_TYPE>,
+			<&bq2589x PSY_IIO_CHARGE_ENABLED>,
+			<&bq2589x PSY_IIO_CHARGE_IC_TYPE>,
+			<&bq2589x PSY_IIO_PD_ACTIVE>,
+			<&sc8551_standalone PSY_IIO_SC_BUS_CURRENT>,
+			<&sc8551_standalone PSY_IIO_CHARGING_ENABLED>,
+			<&sc8551_standalone PSY_IIO_DEV_CHIP_ID>,
+			<&ln8000_charger PSY_IIO_SC_BUS_CURRENT>,
+			<&ln8000_charger PSY_IIO_CHARGING_ENABLED>,
+			<&ln8000_charger PSY_IIO_DEV_CHIP_ID>,
+			<&rpm PSY_IIO_DEV_CHIP_ID>,
+			<&maxim_ds28e16 PSY_IIO_DEV_CHIP_ID>,
+			<&maxim_ds28e16 PSY_IIO_DS_CHIP_OK>,
+			<&maxim_ds28e16 PSY_IIO_DS_AUTHEN_RESULT>;
+		io-channel-names = "resistance_id", "shutdown_delay", "soc_decimal",
+			"soc_decimal_rate", "fastcharge_mode", "fg_batt_id",
+			"charge_type", "charge_enabled", "charge_ic_type",
+			"charge_pd_active", "sc_bus_current", "charging_enabled",
+			"sc_chip_id", "ln_bus_current", "ln_charging_enabled",
+			"ln_chip_id", "cc_chip_id", "ds_chip_id", "ds_chip_ok",
+			"ds_authen_result";
+		status = "okay";
+	};
+
+	qcom_cp_manager {
+		compatible = "qcom,cp_manager";
+		io-channels = <&sc8551_standalone PSY_IIO_PRESENT>,
+			<&sc8551_standalone PSY_IIO_CHARGING_ENABLED>,
+			<&sc8551_standalone PSY_IIO_STATUS>,
+			<&sc8551_standalone PSY_IIO_SC_BATTERY_PRESENT>,
+			<&sc8551_standalone PSY_IIO_SC_VBUS_PRESENT>,
+			<&sc8551_standalone PSY_IIO_SC_BATTERY_VOLTAGE>,
+			<&sc8551_standalone PSY_IIO_SC_BATTERY_CURRENT>,
+			<&sc8551_standalone PSY_IIO_SC_BATTERY_TEMPERATURE>,
+			<&sc8551_standalone PSY_IIO_SC_BUS_VOLTAGE>,
+			<&sc8551_standalone PSY_IIO_SC_BUS_CURRENT>,
+			<&sc8551_standalone PSY_IIO_SC_BUS_TEMPERATURE>,
+			<&sc8551_standalone PSY_IIO_SC_DIE_TEMPERATURE>,
+			<&sc8551_standalone PSY_IIO_SC_ALARM_STATUS>,
+			<&sc8551_standalone PSY_IIO_SC_FAULT_STATUS>,
+			<&sc8551_standalone PSY_IIO_SC_VBUS_ERROR_STATUS>,
+			<&sc8551_standalone PSY_IIO_SC_CHIP_VENDOR>,
+			<&sc8551_standalone PSY_IIO_DEV_CHIP_ID>,
+			<&nopmi_chg PSY_IIO_INPUT_SUSPEND>,
+			<&nopmi_chg PSY_IIO_PD_ACTIVE>,
+			<&nopmi_chg PSY_IIO_CHARGING_ENABLED>,
+			<&bq2589x PSY_IIO_CHARGE_ENABLED>,
+			<&ln8000_charger PSY_IIO_STATUS>,
+			<&ln8000_charger PSY_IIO_PRESENT>,
+			<&ln8000_charger PSY_IIO_CONSTANT_CHARGE_VOLTAGE>,
+			<&ln8000_charger PSY_IIO_CP_INPUT_CURRENT_LIMIT>,
+			<&ln8000_charger PSY_IIO_MODEL_NAME>,
+			<&ln8000_charger PSY_IIO_CHARGING_ENABLED>,
+			<&ln8000_charger PSY_IIO_TI_BYPASS_MODE_ENABLED>,
+			<&ln8000_charger PSY_IIO_TI_SET_BUS_PROTECTION_FOR_QC3>,
+			<&ln8000_charger PSY_IIO_SC_BATTERY_PRESENT>,
+			<&ln8000_charger PSY_IIO_SC_VBUS_PRESENT>,
+			<&ln8000_charger PSY_IIO_SC_BATTERY_VOLTAGE>,
+			<&ln8000_charger PSY_IIO_SC_BATTERY_CURRENT>,
+			<&ln8000_charger PSY_IIO_SC_BATTERY_TEMPERATURE>,
+			<&ln8000_charger PSY_IIO_SC_BUS_VOLTAGE>,
+			<&ln8000_charger PSY_IIO_SC_BUS_CURRENT>,
+			<&ln8000_charger PSY_IIO_SC_BUS_TEMPERATURE>,
+			<&ln8000_charger PSY_IIO_SC_DIE_TEMPERATURE>,
+			<&ln8000_charger PSY_IIO_SC_ALARM_STATUS>,
+			<&ln8000_charger PSY_IIO_SC_FAULT_STATUS>,
+			<&ln8000_charger PSY_IIO_TI_REG_STATUS>,
+			<&ln8000_charger PSY_IIO_HV_CHARGE_ENABLED>,
+			<&ln8000_charger PSY_IIO_SC_VBUS_ERROR_STATUS>,
+			<&ln8000_charger PSY_IIO_DEV_CHIP_ID>,
+			<&nopmi_chg PSY_IIO_APDO_VOLT>,
+			<&nopmi_chg PSY_IIO_APDO_CURR>;
+		io-channel-names = "present", "charging_enabled", "status", "sc_battery_present",
+			"sc_vbus_present", "sc_battery_voltage", "sc_battery_current",
+			"sc_battery_temperature", "sc_bus_voltage", "sc_bus_current",
+			"sc_bus_temperature", "sc_die_temperature", "sc_alarm_status",
+			"sc_fault_status", "sc_vbus_error_status", "sc_chip_vendor",
+			"sc_chip_id", "input_suspend", "pd_active",
+			"battery_charging_enabled", "charge_enabled", "ln_status",
+			"ln_present", "ln_constant_charge_voltage",
+			"ln_input_current_limit", "ln_model_name", "ln_charging_enabled",
+			"ln_ti_bypass_mode_enable", "ln_ti_set_bus_protection_for_qc3",
+			"ln_battery_present", "ln_vbus_present", "ln_battery_voltage",
+			"ln_battery_current", "ln_battery_temperture", "ln_bus_voltage",
+			"ln_bus_current", "ln_bus_temperature", "ln_die_temperature",
+			"ln_alarm_status", "ln_fault_status", "ln_ti_reg_status",
+			"ln_hv_charge_enable", "ln_vbus_error_status", "ln_chip_id",
+			"apdo_volt", "apdo_curr";
+		status = "okay";
+	};
+
+	rpm: rt-pd-manager {
+		compatible = "richtek,rt-pd-manager";
+		#io-channel-cells = <1>;
+		io-channels = <&nopmi_chg PSY_IIO_USB_REAL_TYPE>,
+			<&nopmi_chg PSY_IIO_PD_ACTIVE>,
+			<&nopmi_chg PSY_IIO_PD_VOLTAGE_MIN>,
+			<&nopmi_chg PSY_IIO_PD_VOLTAGE_MAX>,
+			<&nopmi_chg PSY_IIO_PD_CURRENT_MAX>,
+			<&nopmi_chg PSY_IIO_TYPEC_CC_ORIENTATION>,
+			<&nopmi_chg PSY_IIO_PD_USB_SUSPEND_SUPPORTED>,
+			<&nopmi_chg PSY_IIO_PD_IN_HARD_RESET>,
+			<&rpm PSY_IIO_DEV_CHIP_ID>;
+		io-channel-names = "usb_real_type", "pd_active", "pd_voltage_min", "pd_voltage_max",
+			"pd_current_max", "typec_cc_orientation",
+			"pd_usb_suspend_supported", "pd_in_hard_reset", "cc_chip_id";
+	};
+
+	xm_pd_adapter {
+		compatible = "xiaomi,pd_adapter";
+		adapter_name = "pd_adapter";
+	};
+
+	maxim_ds28e16: maxim_ds28e16 {
+		compatible = "maxim,ds28e16";
+		#io-channel-cells = <1>;
+		label = "max_ds28e16";
+		maxim,version = <1>;
+		status = "ok";
+	};
+
+	onewire_gpio: onewire_gpio {
+		compatible = "xiaomi,onewire_gpio";
+		label = "xm_onewire";
+		xiaomi,version = <1>;
+		xiaomi,ow_gpio = <&tlmm 108 GPIO_ACTIVE_HIGH>;
+		xiaomi,gpio_number = <108>;
+		mi,onewire-gpio-cfg-addr = <0x96c000 4>;
+		pinctrl-names = "onewire_active", "onewire_sleep";
+		pinctrl-0 = <&onewire_gpio_active>;
+		pinctrl-1 = <&onewire_gpio_sleep>;
+		status = "ok";
+	};
+};
+
+&qupv3_se1_i2c {
+	status = "ok";
+
+	rt1711h@4e {
+		compatible = "richtek,rt1711h";
+		reg = <0x4e>;
+		#io-channel-cells = <1>;
+		tcpc-dual,supported_modes = <0>;
+		rt-tcpc,name = "type_c_port0";
+		rt-tcpc,role_def = <5>;
+		rt-tcpc,rp_level = <1>;
+		rt-tcpc,vconn_supply = <1>;
+		rt1711pd,intr_gpio = <&tlmm 93 GPIO_ACTIVE_HIGH>;
+		rt1711pd,intr_gpio_num = <93>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&rt1711h_int_n>;
+		status = "okay";
+
+		pd-data {
+			pd,country_nr = <0>;
+			bat,nr = <1>;
+			pd,id-vdo-data = <0xd14029cf 0 0x17110000 0x61000000 0 0x41000000>;
+			pd,id-vdo-size = <6>;
+			pd,sink-pdo-data = <0x190c8>;
+			pd,sink-pdo-size = <1>;
+			pd,source-pdo-data = <0x19032>;
+			pd,source-pdo-size = <1>;
+			pd,charging_policy = <0x31>;
+			pd,mfrs = "RichtekTCPC";
+			pd,source-cap-ext = [CF 29 11 17 00 00 00 00 00 00 00 00 00 00 00 00
+				00 00 00 00 00 00 01 02 00];
+			pd,pid = <0x1711>;
+			pd,vid = <0x29cf>;
+
+			bat-info0 {
+				bat,design_cap = <3000>;
+				bat,mfrs = "bat1";
+				bat,pid = <0x1711>;
+				bat,vid = <0x29cf>;
+			};
+		};
+
+		dpm_caps {
+			dr_check = <0>;
+			pr_check = <0>;
+			attempt_discover_id;
+			attempt_discover_cable;
+			attempt_enter_dp_mode;
+			local_vconn_supply;
+			local_no_suspend;
+			local_usb_comm;
+			local_dr_data;
+			local_dr_power;
+		};
+
+		displayport {
+			typec,receptacle;
+			signal,dp_v13;
+			2nd_connection = "dfp_d";
+			1st_connection = "dfp_d";
+
+			ufp_d {
+			};
+
+			dfp_d {
+				pin_assignment,mode_e;
+				pin_assignment,mode_d;
+				pin_assignment,mode_c;
+			};
+		};
+	};
+
+	ln8000_charger: ln8000_charger@51 {
+		compatible = "lionsemi,ln8000-master";
+		reg = <0x51>;
+		#io-channel-cells = <1>;
+		irq-gpios = <&tlmm 84 GPIO_ACTIVE_HIGH>;
+		ln8000_charger,bat-ovp-threshold = <4550>;
+		ln8000_charger,bat-ovp-alarm-threshold = <4525>;
+		ln8000_charger,bus-ovp-threshold = <13000>;
+		ln8000_charger,bus-ovp-alarm-threshold = <11000>;
+		ln8000_charger,bus-ocp-threshold = <3750>;
+		ln8000_charger,bus-ocp-alarm-threshold = <3500>;
+		ln8000_charger,ntc-alarm-cfg = <226>;
+		ln8000_charger,ext_ovp_ctrl = <0>;
+		ln8000_charger,tdie-prot-disable;
+		ln8000_charger,tbus-mon-disable;
+		ln8000_charger,tbat-mon-disable;
+	};
+
+	sc8551_standalone: sc8551-charger@66 {
+		compatible = "sc,sc8551-standalone";
+		reg = <0x66>;
+		#io-channel-cells = <1>;
+		irq-gpios = <&tlmm 84 GPIO_ACTIVE_HIGH>;
+		sc,sc8551,bat-therm-disable = <0>;
+		sc,sc8551,bus-therm-disable = <0>;
+		sc,sc8551,bat-ovp-threshold = <4525>;
+		sc,sc8551,bat-ovp-alarm-threshold = <4400>;
+		sc,sc8551,bat-ocp-threshold = <8000>;
+		sc,sc8551,bat-ocp-alarm-threshold = <7500>;
+		sc,sc8551,bus-ovp-threshold = <12000>;
+		sc,sc8551,bus-ovp-alarm-threshold = <11000>;
+		sc,sc8551,bus-ocp-threshold = <3750>;
+		sc,sc8551,bus-ocp-alarm-threshold = <3500>;
+		sc,sc8551,bat-ucp-alarm-threshold = <2000>;
+		sc,sc8551,bat-therm-threshold = <21>;
+		sc,sc8551,bus-therm-threshold = <21>;
+		sc,sc8551,die-therm-threshold = <125>;
+		sc,sc8551,ac-ovp-threshold = <12>;
+		sc,sc8551,sense-resistor-mohm = <5>;
+	};
+
+	bq2589x: bq2589x@6A {
+		compatible = "ti,bq2589x-1";
+		reg = <0x6a>;
+		#io-channel-cells = <1>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+		interrupt-parent = <&tlmm>;
+		interrupts = <105 0>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&bq2589x_int_default &bq2589x_usb_switch_default>;
+		intr-gpio = <&tlmm 105 GPIO_ACTIVE_HIGH>;
+		usb-switch1 = <&tlmm 66 GPIO_ACTIVE_HIGH>;
+		dpdm-supply = <&usb2_phy0>;
+		ti,bq2589x,vbus-volt-high-level = <8700>;
+		ti,bq2589x,vbus-volt-low-level = <4400>;
+		ti,bq2589x,vbat-min-volt-to-tuneup = <3000>;
+		ti,bq2589x,charge-voltage = <4450>;
+		ti,bq2589x,charge-current = <2000>;
+		ti,bq2589x,charge-current-1500 = <1500>;
+		ti,bq2589x,charge-current-1000 = <1000>;
+		ti,bq2589x,charge-current-500 = <500>;
+		ti,bq2589x,charge-current-3500 = <3500>;
+		ti,bq2589x,input-current-2000 = <2000>;
+		ti,bq2589x,term-current = <256>;
+		ti,bq2589x,enable-auto-dpdm;
+		ti,bq2589x,enable-termination;
+		ti,bq2589x,enable-ico;
+		ti,bq2589x,use-absolute-vindpm;
+		io-channels = <&maxim_ds28e16 PSY_IIO_DS_CHIP_OK>,
+			<&sm5602 PSY_IIO_FASTCHARGE_MODE>,
+			<&sm5602 PSY_IIO_FG_MONITOR_WORK>,
+			<&nopmi_chg PSY_IIO_MTBF_CUR>,
+			<&nopmi_chg PSY_IIO_USB_REAL_TYPE>,
+			<&nopmi_chg PSY_IIO_PD_ACTIVE>,
+			<&nopmi_chg PSY_IIO_TYPEC_CC_ORIENTATION>,
+			<&nopmi_chg PSY_IIO_TYPEC_MODE>,
+			<&nopmi_chg PSY_IIO_FFC_DISABLE>;
+		io-channel-names = "ds_chip_ok", "fastcharge_mode", "fg_monitor_work", "mtbf_cur",
+			"usb_real_type", "pd_active", "typec_cc_orientation",
+			"typec_mode", "ffc_disable";
+	};
+
+	#include "topaz-sm5602.dtsi"
+};
+
+/* IR blaster */
+&qupv3_se0_spi {
+	status = "ok";
+
+	device@1 {
+		compatible = "lc,ir-spi";
+		reg = <0x1>;
+		#address-cells = <1>;
+		#size-cells = <1>;
+		spi-max-frequency = <1000000>;
+		spi-cpol;
+		status = "ok";
+	};
+};
+
+&pm6125_vadc {
+	pinctrl-0 = <&camera_therm_default &emmc_therm_default &rf_pa1_therm_default>;
+
+	rf_pa1_therm {
+		reg = <ADC5_GPIO4_100K_PU>;
+		label = "rf_pa1_therm";
+		qcom,ratiometric;
+		qcom,hw-settle-time = <200>;
+		qcom,pre-scaling = <1 1>;
+	};
+};
+
+&pm6125_adc_tm {
+	status = "ok";
+
+	rf_pa1_therm {
+		reg = <0x3>;
+		io-channels = <&pm6125_vadc ADC5_GPIO4_100K_PU>;
+		qcom,ratiometric;
+		qcom,hw-settle-time-us = <200>;
+	};
+};
+
+&thermal_zones {
+	rf-pa1-therm-usr {
+		polling-delay-passive = <0>;
+		polling-delay = <0>;
+		thermal-governor = "user_space";
+		thermal-sensors = <&pm6125_adc_tm 3>;
+		wake-capable-sensor;
+
+		trips {
+			active-config0 {
+				temperature = <125000>;
+				hysteresis = <1000>;
+				type = "passive";
+			};
+		};
+	};
+};
+
+&sdhc_1 {
+	vdd-supply = <&pm6125_l24>;
+	qcom,vdd-voltage-level = <2960000 2960000>;
+	qcom,vdd-current-level = <0 570000>;
+	vdd-io-supply = <&pm6125_l11>;
+	qcom,vdd-io-always-on;
+	qcom,vdd-io-lpm-sup;
+	qcom,vdd-io-voltage-level = <1800000 1800000>;
+	qcom,vdd-io-current-level = <0 325000>;
+	pinctrl-names = "default", "sleep";
+	pinctrl-0 = <&sdc1_on>;
+	pinctrl-1 = <&sdc1_off>;
+	status = "ok";
+};
+
+&sdhc_2 {
+	vdd-supply = <&pm6125_l22>;
+	qcom,vdd-voltage-level = <2960000 2960000>;
+	qcom,vdd-current-level = <0 800000>;
+	vdd-io-supply = <&pm6125_l5>;
+	qcom,vdd-io-voltage-level = <1800000 2960000>;
+	qcom,vdd-io-current-level = <0 22000>;
+	vdd-io-bias-supply = <&pm6125_l7>;
+	qcom,vdd-io-bias-voltage-level = <1256000 1256000>;
+	qcom,vdd-io-bias-current-level = <0 6000>;
+	pinctrl-names = "default", "sleep";
+	pinctrl-0 = <&sdc2_on>;
+	pinctrl-1 = <&sdc2_off>;
+	cd-gpios = <&tlmm 88 GPIO_ACTIVE_HIGH>;
+	status = "ok";
+};
+
+&ufsphy_mem {
+	compatible = "qcom,ufs-phy-qmp-v4-khaje";
+	vdda-phy-supply = <&pm6125_l4>;
+	vdda-pll-supply = <&pm6125_l18>;
+	vdda-phy-max-microamp = <85700>;
+	vdda-pll-max-microamp = <18300>;
+	status = "ok";
+};
+
+&ufshc_mem {
+	vdd-hba-supply = <&gcc_ufs_phy_gdsc>;
+	vdd-hba-fixed-regulator;
+	vcc-supply = <&pm6125_l24>;
+	vcc-max-microamp = <800000>;
+	vccq2-supply = <&pm6125_l11>;
+	vccq2-max-microamp = <800000>;
+	qcom,vddp-ref-clk-supply = <&pm6125_l18>;
+	qcom,vddp-ref-clk-max-microamp = <100>;
+	reset-gpios = <&tlmm 113 GPIO_ACTIVE_LOW>;
+	resets = <&gcc GCC_UFS_PHY_BCR>;
+	reset-names = "rst";
+	rpm-level = <3>;
+	spm-level = <3>;
+	status = "ok";
+};
+
+&pm6125_pwm {
+	status = "ok";
+};
+
+/* Camera supplies come from WL2866D instead */
+&pm8008_8 {
+	status = "disabled";
+};
+
+&pm8008_9 {
+	status = "disabled";
+};
+
+/* USB is high speed only */
+&usb0 {
+	extcon = <&rpm &eud>;
+
+	dwc3@4e00000 {
+		usb-phy = <&usb2_phy0>, <&usb_nop_phy>;
+		maximum-speed = "high-speed";
+	};
+};
+
+&usb2_phy0 {
+	qcom,param-override-seq =
+		<0xa6 0x6c>, /* override_x0 */
+		<0x8c 0x70>, /* override_x1 */
+		<0x16 0x74>; /* override_x2 */
+	qcom,param-override-seq-no-panel =
+		<0x60 0x6c>, /* override_x0 */
+		<0x88 0x70>, /* override_x1 */
+		<0x2e 0x74>; /* override_x2 */
+};
+
+&usb_nop_phy {
+	status = "okay";
+};
+
+&usb_qmp_dp_phy {
+	status = "disabled";
+};

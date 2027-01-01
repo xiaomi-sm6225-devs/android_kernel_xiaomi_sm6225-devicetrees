@@ -1,0 +1,36 @@
+/dts-v1/;
+/plugin/;
+
+#include <dt-bindings/interrupt-controller/arm-gic.h>
+
+#include "topaz-sm6225.dtsi"
+
+/ {
+	model = "Qualcomm Technologies, Inc. KHAJE IDP nopmi topaz";
+	compatible = "qcom,khaje-idp", "qcom,khaje", "qcom,idp";
+	qcom,msm-id = <518 0x10000>, <586 0x10000>;
+	qcom,board-id = <0x30022 0>;
+	qcom,pmic-id = <0x2D 0x0 0x0 0x0>;
+};
+
+&qupv3_se4_2uart {
+	status = "disabled";
+};
+
+&qupv3_se4_i2c {
+	qcom,clk-freq-out = <400000>;
+	status = "ok";
+
+	st_st21nfc@8 {
+		compatible = "st,st21nfc";
+		reg = <0x8>;
+		st,irq-gpio = <&tlmm 70 GPIO_ACTIVE_HIGH>;
+		st,reset-gpio = <&tlmm 69 GPIO_ACTIVE_HIGH>;
+		st,clkreq-gpio = <&tlmm 71 GPIO_ACTIVE_HIGH>;
+		interrupt-parent = <&tlmm>;
+		interrupts = <70 0>;
+		interrupt-names = "nfc_irq";
+		clock-names = "nfc_ref_clk";
+		st,clk_pinctrl;
+	};
+};
